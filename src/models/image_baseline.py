@@ -9,13 +9,7 @@ from typing import Dict, Optional
 
 import numpy as np
 import torch
-from sklearn.metrics import (
-    accuracy_score,
-    balanced_accuracy_score,
-    classification_report,
-    confusion_matrix,
-)
-from sklearn.model_selection import train_test_split
+from tqdm.auto import tqdm
 from torchvision import transforms
 from torchvision.models import ResNet18_Weights, resnet18
 
@@ -25,18 +19,26 @@ DATA_SOURCE_DIR = PROJECT_ROOT / "src" / "data"
 if str(DATA_SOURCE_DIR) not in sys.path:
     sys.path.insert(0, str(DATA_SOURCE_DIR))
 
-from image_dataset import load_image_frame, make_torch_loader
+from image_dataset import (
+    DEFAULT_IMAGE_MANIFEST,
+    image_id_fingerprint,
+    load_image_frame,
+    load_or_build_image_manifest,
+    make_torch_loader,
+    sample_image_frame,
+)
+from model_utils import classification_metrics, save_evaluation_plots, save_learning_curves
 
 
 DEFAULT_IMAGE_DIR = Path("E:/NNDL_Project_Data/Fakeddit/images")
 DEFAULT_RESULTS_DIR = PROJECT_ROOT / "results" / "metrics"
 DEFAULT_MODEL_DIR = PROJECT_ROOT / "models" / "final"
 LABEL_COLUMNS = ("2_way_label", "3_way_label", "6_way_label")
+DEFAULT_PLOTS_DIR = PROJECT_ROOT / "results" / "plots"
 
 
-print(torch.cuda.is_available())
-if torch.cuda.is_available():
-    print(torch.cuda.get_device_name(0))
+def nvidia_cuda_available() -> bool:
+    return torch.cuda.is_available()
 
 
 def set_seed(seed: int) -> None:
@@ -49,26 +51,6 @@ def set_seed(seed: int) -> None:
         torch.cuda.manual_seed_all(seed)
         torch.backends.cudnn.deterministic = True
         torch.backends.cudnn.benchmark = False
-
-
-def sample_frame(frame, sample_size: int | None, random_state: int):
-    """Take a stratified subset for a quick experiment, when requested."""
-
-    if sample_size is None or sample_size >= len(frame):
-        return frame
-    if sample_size < frame["label"].nunique():
-        raise ValueError("--sample-size must be at least the number of label classes.")
-
-    try:
-        sampled, _ = train_test_split(
-            frame,
-            train_size=sample_size,
-            stratify=frame["label"],
-            random_state=random_state,
-        )
-    except ValueError:
-        sampled = frame.sample(n=sample_size, random_state=random_state)
-    return sampled.reset_index(drop=True)
 
 
 def build_transform() -> transforms.Compose:
@@ -111,6 +93,7 @@ def run_epoch(
     device: torch.device,
     optimizer: Optional[torch.optim.Optimizer] = None,
     freeze_backbone: bool = False,
+    progress_description: str = "Evaluating",
 ) -> Dict[str, object]:
     """Run one training or evaluation epoch and collect predictions."""
 
@@ -124,11 +107,17 @@ def run_epoch(
     total_loss = 0.0
     total_rows = 0
     all_labels = []
-    all_predictions = []
+    all_probabilities = []
+    progress = tqdm(
+        loader,
+        desc=progress_description,
+        unit="batch",
+        leave=progress_description.startswith("Testing"),
+    )
 
     context = torch.enable_grad() if training else torch.no_grad()
     with context:
-        for batch in loader:
+        for batch in progress:
             if batch is None:
                 continue
             images, labels = batch
@@ -143,12 +132,13 @@ def run_epoch(
                 loss.backward()
                 optimizer.step()
 
-            predictions = logits.argmax(dim=1)
+            probabilities = torch.softmax(logits, dim=1)
             rows = labels.size(0)
             total_loss += loss.item() * rows
             total_rows += rows
             all_labels.extend(labels.detach().cpu().tolist())
-            all_predictions.extend(predictions.detach().cpu().tolist())
+            all_probabilities.extend(probabilities.detach().cpu().tolist())
+            progress.set_postfix(loss=f"{total_loss / total_rows:.4f}")
 
     if total_rows == 0:
         raise RuntimeError("No readable images were available in a data loader.")
@@ -156,42 +146,8 @@ def run_epoch(
     return {
         "loss": total_loss / total_rows,
         "labels": np.asarray(all_labels, dtype=np.int64),
-        "predictions": np.asarray(all_predictions, dtype=np.int64),
+        "probabilities": np.asarray(all_probabilities, dtype=np.float32),
         "rows": total_rows,
-    }
-
-
-def classification_metrics(
-    labels: np.ndarray,
-    predictions: np.ndarray,
-    num_classes: int,
-) -> Dict[str, object]:
-    """Build classification metrics from collected labels and predictions."""
-
-    label_values = list(range(num_classes))
-    return {
-        "rows": int(len(labels)),
-        "accuracy": float(accuracy_score(labels, predictions)),
-        "balanced_accuracy": float(
-            balanced_accuracy_score(labels, predictions)
-        ),
-        "classification_report": classification_report(
-            labels,
-            predictions,
-            labels=label_values,
-            output_dict=True,
-            zero_division=0,
-        ),
-        "classification_report_text": classification_report(
-            labels,
-            predictions,
-            labels=label_values,
-            zero_division=0,
-        ),
-        "confusion_matrix": confusion_matrix(
-            labels, predictions, labels=label_values
-        ).tolist(),
-        "labels_in_matrix": label_values,
     }
 
 
@@ -207,8 +163,13 @@ def train_and_evaluate(
     freeze_backbone: bool,
     random_state: int,
     results_dir: Path,
+    plots_dir: Path,
     model_dir: Path,
     device_name: str,
+    early_stopping_patience: int,
+    data_fraction: float,
+    image_manifest_path: Path,
+    refresh_image_manifest: bool,
 ) -> Dict[str, object]:
     """Train and evaluate the PyTorch ResNet-18 image baseline."""
 
@@ -225,17 +186,41 @@ def train_and_evaluate(
             )
         device = torch.device(device_name)
     transform = build_transform()
+    available_image_ids = load_or_build_image_manifest(
+        image_dir, image_manifest_path, refresh=refresh_image_manifest
+    )
 
-    train_frame = load_image_frame("train", label_column, image_dir)
-    validation_frame = load_image_frame("validation", label_column, image_dir)
-    test_frame = load_image_frame("test", label_column, image_dir)
+    with tqdm(total=3, desc="Loading image splits", unit="split") as loading:
+        train_frame = load_image_frame(
+            "train", label_column, image_dir, available_image_ids,
+            data_fraction, random_state,
+        )
+        loading.update(1)
+        validation_frame = load_image_frame(
+            "validation", label_column, image_dir, available_image_ids,
+            data_fraction, random_state + 1,
+        )
+        loading.update(1)
+        test_frame = load_image_frame(
+            "test", label_column, image_dir, available_image_ids,
+            data_fraction, random_state + 2,
+        )
+        loading.update(1)
     if train_frame.empty:
         raise RuntimeError(f"No usable training images found in {image_dir}.")
     if validation_frame.empty or test_frame.empty:
         raise RuntimeError("Validation and test splits must contain usable images.")
 
+    full_train_rows = int(train_frame.attrs.get("available_rows", len(train_frame)))
+    validation_rows = int(validation_frame.attrs.get("available_rows", len(validation_frame)))
+    test_rows = int(test_frame.attrs.get("available_rows", len(test_frame)))
     full_train_frame = train_frame
-    train_frame = sample_frame(train_frame, sample_size, random_state)
+    train_frame = sample_image_frame(train_frame, sample_size, random_state)
+    selected_id_hashes = {
+        "train": image_id_fingerprint(train_frame),
+        "validation": image_id_fingerprint(validation_frame),
+        "test": image_id_fingerprint(test_frame),
+    }
     num_classes = int(
         max(
             full_train_frame["label"].max(),
@@ -272,9 +257,18 @@ def train_and_evaluate(
         lr=learning_rate,
     )
 
-    training_losses = []
-    validation_losses = []
-    last_validation = None
+    history = {
+        "train_loss": [],
+        "validation_loss": [],
+        "validation_macro_f1": [],
+        "validation_accuracy": [],
+        "train_rows": [],
+        "validation_rows": [],
+    }
+    best_score = -1.0
+    best_state = None
+    best_epoch = 0
+    stale_epochs = 0
     for epoch in range(epochs):
         train_result = run_epoch(
             model,
@@ -283,27 +277,61 @@ def train_and_evaluate(
             device,
             optimizer=optimizer,
             freeze_backbone=freeze_backbone,
+            progress_description=f"Training {epoch + 1}/{epochs}",
         )
         validation_result = run_epoch(
-            model, validation_loader, loss_function, device
+            model,
+            validation_loader,
+            loss_function,
+            device,
+            progress_description=f"Validation {epoch + 1}/{epochs}",
         )
-        training_losses.append(float(train_result["loss"]))
-        validation_losses.append(float(validation_result["loss"]))
-        last_validation = validation_result
+        validation_metrics = classification_metrics(
+            validation_result["labels"], validation_result["probabilities"], num_classes
+        )
+        history["train_loss"].append(float(train_result["loss"]))
+        history["validation_loss"].append(float(validation_result["loss"]))
+        history["validation_macro_f1"].append(validation_metrics["macro_f1"])
+        history["validation_accuracy"].append(validation_metrics["accuracy"])
+        history["train_rows"].append(int(train_result["rows"]))
+        history["validation_rows"].append(int(validation_result["rows"]))
         print(
             f"Epoch {epoch + 1}/{epochs} - "
             f"loss: {train_result['loss']:.4f} - "
             f"val_loss: {validation_result['loss']:.4f} - "
-            f"val_accuracy: "
-            f"{accuracy_score(validation_result['labels'], validation_result['predictions']):.4f}"
+            f"val_macro_f1: {validation_metrics['macro_f1']:.4f} - "
+            f"decoded rows: train {train_result['rows']:,}, "
+            f"validation {validation_result['rows']:,}"
         )
+        if validation_metrics["macro_f1"] > best_score + 1e-6:
+            best_score = validation_metrics["macro_f1"]
+            best_state = {
+                key: value.detach().cpu().clone()
+                for key, value in model.state_dict().items()
+            }
+            best_epoch = epoch + 1
+            stale_epochs = 0
+        else:
+            stale_epochs += 1
+            if stale_epochs >= early_stopping_patience:
+                print(f"Early stopping after epoch {epoch + 1}; best epoch was {best_epoch}.")
+                break
 
-    test_result = run_epoch(model, test_loader, loss_function, device)
+    if best_state is None:
+        raise RuntimeError("Training did not produce a valid checkpoint.")
+    model.load_state_dict(best_state)
+    validation_result = run_epoch(
+        model, validation_loader, loss_function, device,
+        progress_description="Validation (best checkpoint)",
+    )
+    test_result = run_epoch(
+        model, test_loader, loss_function, device, progress_description="Testing"
+    )
     validation_metrics = classification_metrics(
-        last_validation["labels"], last_validation["predictions"], num_classes
+        validation_result["labels"], validation_result["probabilities"], num_classes
     )
     test_metrics = classification_metrics(
-        test_result["labels"], test_result["predictions"], num_classes
+        test_result["labels"], test_result["probabilities"], num_classes
     )
 
     majority_label = int(train_frame["label"].mode().iloc[0])
@@ -319,18 +347,36 @@ def train_and_evaluate(
         "random_state": random_state,
         "batch_size": batch_size,
         "epochs": epochs,
+        "epochs_completed": len(history["train_loss"]),
         "learning_rate": learning_rate,
         "num_workers": num_workers,
         "freeze_backbone": freeze_backbone,
         "class_weight": class_weight,
+        "data_fraction_per_split": data_fraction,
+        "image_manifest": str(image_manifest_path),
         "available_rows": {
-            "train": int(len(full_train_frame)),
+            "train": full_train_rows,
+            "validation": validation_rows,
+            "test": test_rows,
+        },
+        "selected_rows_after_sampling": {
+            "train": int(len(train_frame)),
             "validation": int(len(validation_frame)),
             "test": int(len(test_frame)),
         },
+        "selected_id_sha256": selected_id_hashes,
+        "processed_rows": {
+            "train_by_epoch": history["train_rows"],
+            "validation_by_epoch": history["validation_rows"],
+            "validation_best_checkpoint": int(validation_result["rows"]),
+            "test": int(test_result["rows"]),
+        },
         "train_sample_size": int(len(train_frame)),
-        "training_loss": training_losses,
-        "validation_loss": validation_losses,
+        "best_epoch": best_epoch,
+        "early_stopping_patience": early_stopping_patience,
+        "history": history,
+        "training_loss": history["train_loss"],
+        "validation_loss": history["validation_loss"],
         "majority_baseline": {
             "label": majority_label,
             "validation_accuracy": float(
@@ -343,8 +389,18 @@ def train_and_evaluate(
     }
 
     results_dir.mkdir(parents=True, exist_ok=True)
-    model_dir.mkdir(parents=True, exist_ok=True)
     suffix = label_column.replace("_", "")
+    plot_paths = save_evaluation_plots(
+        test_result["labels"], test_result["probabilities"],
+        plots_dir, "resnet18", label_column,
+    )
+    learning_curve_path = plots_dir / f"resnet18_{suffix}_learning_curves.png"
+    save_learning_curves(history, learning_curve_path, f"ResNet-18 ({label_column})")
+    metrics["plots"] = {
+        "learning_curves": str(learning_curve_path),
+        **plot_paths,
+    }
+    model_dir.mkdir(parents=True, exist_ok=True)
     result_path = results_dir / f"image_baseline_{suffix}.json"
     model_path = model_dir / f"image_baseline_{suffix}.pt"
     metrics["result_path"] = str(result_path)
@@ -403,12 +459,30 @@ def parse_args() -> argparse.Namespace:
     )
     parser.add_argument("--random-state", type=int, default=42)
     parser.add_argument("--results-dir", type=Path, default=DEFAULT_RESULTS_DIR)
+    parser.add_argument("--plots-dir", type=Path, default=DEFAULT_PLOTS_DIR)
     parser.add_argument("--model-dir", type=Path, default=DEFAULT_MODEL_DIR)
+    parser.add_argument("--early-stopping-patience", type=int, default=2)
+    parser.add_argument(
+        "--data-fraction",
+        type=float,
+        default=1.0,
+        help="Stratified fraction of available images used in each split (default: 1.0).",
+    )
+    parser.add_argument("--image-manifest", type=Path, default=DEFAULT_IMAGE_MANIFEST)
+    parser.add_argument(
+        "--refresh-image-manifest",
+        action="store_true",
+        help="Rescan the image directory and update the cached filename manifest.",
+    )
     args = parser.parse_args()
     if args.batch_size < 1:
         parser.error("--batch-size must be at least 1")
     if args.epochs < 1:
         parser.error("--epochs must be at least 1")
+    if args.early_stopping_patience < 1:
+        parser.error("--early-stopping-patience must be at least 1")
+    if not 0 < args.data_fraction <= 1:
+        parser.error("--data-fraction must be greater than 0 and at most 1")
     if args.num_workers < 0:
         parser.error("--num-workers cannot be negative")
     if args.sample_size is not None and args.sample_size < 1:
@@ -419,6 +493,7 @@ def parse_args() -> argparse.Namespace:
 if __name__ == "__main__":
     args = parse_args()
     label_columns = LABEL_COLUMNS if args.label_column == "all" else (args.label_column,)
+    refresh_manifest = args.refresh_image_manifest
     for label_column in label_columns:
         output = train_and_evaluate(
             label_column=label_column,
@@ -432,15 +507,34 @@ if __name__ == "__main__":
             freeze_backbone=not args.fine_tune_backbone,
             random_state=args.random_state,
             results_dir=args.results_dir,
+            plots_dir=args.plots_dir,
             model_dir=args.model_dir,
             device_name=args.device,
+            early_stopping_patience=args.early_stopping_patience,
+            data_fraction=args.data_fraction,
+            image_manifest_path=args.image_manifest,
+            refresh_image_manifest=refresh_manifest,
         )
+        refresh_manifest = False
         validation = output["validation"]
         test = output["test"]
-        print(f"[{label_column}] Image baseline trained on {output['train_sample_size']:,} images.")
+        processed = output["processed_rows"]
+        selected = output["selected_rows_after_sampling"]
+        print(
+            f"[{label_column}] Selected {selected['train']:,} training rows; "
+            f"decoded {processed['train_by_epoch'][-1]:,} in the final epoch."
+        )
+        print(
+            f"  Successfully decoded: validation "
+            f"{processed['validation_best_checkpoint']:,}/{selected['validation']:,}; "
+            f"test {processed['test']:,}/{selected['test']:,}"
+        )
         print(f"  Device:              {output['device']}")
         print(f"  Validation accuracy: {validation['accuracy']:.4f}")
         print(f"  Test accuracy:       {test['accuracy']:.4f}")
+        print(f"  Test macro F1:       {test['macro_f1']:.4f}")
+        print(f"  Test ROC-AUC (macro OVR): {test['roc_auc_macro_ovr']}")
         print(f"  Test classification report:\n{test['classification_report_text']}")
         print(f"  Metrics: {output['result_path']}")
+        print(f"  Plots:   {output['plots']}")
         print(f"  Model:   {output['model_path']}")
