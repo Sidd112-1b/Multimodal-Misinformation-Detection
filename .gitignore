@@ -46,9 +46,6 @@ data/splits/
 
 # Generated experiment and result artifacts
 experiments/*
-results/plots/*
-results/metrics/*
-results/confusion_matrices/*
 
 # Python build and packaging artifacts
 build/

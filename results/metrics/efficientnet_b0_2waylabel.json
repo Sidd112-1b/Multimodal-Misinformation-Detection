@@ -1,0 +1,164 @@
+{
+  "task": "image_only_efficientnet_b0",
+  "architecture": "efficientnet_b0",
+  "pretrained_weights": "imagenet",
+  "label_column": "2_way_label",
+  "image_dir": "E:\\NNDL_Project_Data\\Fakeddit\\images",
+  "device": "cpu",
+  "random_state": 42,
+  "batch_size": 32,
+  "epochs_requested": 5,
+  "epochs_completed": 5,
+  "best_epoch": 4,
+  "early_stopping_patience": 2,
+  "learning_rate": 0.001,
+  "backbone_learning_rate": 0.0001,
+  "weight_decay": 0.0001,
+  "num_workers": 2,
+  "class_weight": "none",
+  "data_fraction_per_split": 0.2,
+  "image_manifest": "C:\\Users\\Siddharth\\OneDrive\\Desktop\\NNDL Project\\data\\processed\\image_manifest.json",
+  "available_rows": {
+    "train": 293020,
+    "validation": 56138,
+    "test": 56079
+  },
+  "train_sample_size": 58604,
+  "history": {
+    "train_loss": [
+      0.4644907843248746,
+      0.3986681244672021,
+      0.3529275216080931,
+      0.2877457532363008,
+      0.2563767725982627
+    ],
+    "validation_loss": [
+      0.43370119450681566,
+      0.43495617130623915,
+      0.43882260599830114,
+      0.46629318528020713,
+      0.4958668330011203
+    ],
+    "validation_macro_f1": [
+      0.7901463818497841,
+      0.7958894963228245,
+      0.7908446380577528,
+      0.7966128110160207,
+      0.7885344088888688
+    ],
+    "validation_accuracy": [
+      0.7947255880256593,
+      0.8037241625089094,
+      0.8012295081967213,
+      0.8047933000712758,
+      0.7978439059158945
+    ]
+  },
+  "validation": {
+    "rows": 11224,
+    "accuracy": 0.8047933000712758,
+    "balanced_accuracy": 0.8012396378881426,
+    "macro_f1": 0.7966128110160207,
+    "weighted_f1": 0.8060398161734315,
+    "roc_auc_macro_ovr": 0.8806211589934165,
+    "classification_report": {
+      "0": {
+        "precision": 0.8592750533049041,
+        "recall": 0.8166160081053698,
+        "f1-score": 0.8374025974025974,
+        "support": 6909.0
+      },
+      "1": {
+        "precision": 0.7279948475740661,
+        "recall": 0.7858632676709154,
+        "f1-score": 0.7558230246294438,
+        "support": 4315.0
+      },
+      "accuracy": 0.8047933000712758,
+      "macro avg": {
+        "precision": 0.7936349504394851,
+        "recall": 0.8012396378881426,
+        "f1-score": 0.7966128110160207,
+        "support": 11224.0
+      },
+      "weighted avg": {
+        "precision": 0.8088051595300851,
+        "recall": 0.8047933000712758,
+        "f1-score": 0.8060398161734315,
+        "support": 11224.0
+      }
+    },
+    "classification_report_text": "              precision    recall  f1-score   support\n\n           0       0.86      0.82      0.84      6909\n           1       0.73      0.79      0.76      4315\n\n    accuracy                           0.80     11224\n   macro avg       0.79      0.80      0.80     11224\nweighted avg       0.81      0.80      0.81     11224\n",
+    "confusion_matrix": [
+      [
+        5642,
+        1267
+      ],
+      [
+        924,
+        3391
+      ]
+    ],
+    "labels_in_matrix": [
+      0,
+      1
+    ]
+  },
+  "test": {
+    "rows": 11215,
+    "accuracy": 0.8041016495764601,
+    "balanced_accuracy": 0.8006523469220881,
+    "macro_f1": 0.7963207589273961,
+    "weighted_f1": 0.80527659246188,
+    "roc_auc_macro_ovr": 0.8815438107822433,
+    "classification_report": {
+      "0": {
+        "precision": 0.8572958091159376,
+        "recall": 0.8159848595137574,
+        "f1-score": 0.8361303796524204,
+        "support": 6869.0
+      },
+      "1": {
+        "precision": 0.7297412871498824,
+        "recall": 0.7853198343304187,
+        "f1-score": 0.7565111382023717,
+        "support": 4346.0
+      },
+      "accuracy": 0.8041016495764601,
+      "macro avg": {
+        "precision": 0.79351854813291,
+        "recall": 0.8006523469220881,
+        "f1-score": 0.7963207589273961,
+        "support": 11215.0
+      },
+      "weighted avg": {
+        "precision": 0.8078662993108127,
+        "recall": 0.8041016495764601,
+        "f1-score": 0.80527659246188,
+        "support": 11215.0
+      }
+    },
+    "classification_report_text": "              precision    recall  f1-score   support\n\n           0       0.86      0.82      0.84      6869\n           1       0.73      0.79      0.76      4346\n\n    accuracy                           0.80     11215\n   macro avg       0.79      0.80      0.80     11215\nweighted avg       0.81      0.80      0.81     11215\n",
+    "confusion_matrix": [
+      [
+        5605,
+        1264
+      ],
+      [
+        933,
+        3413
+      ]
+    ],
+    "labels_in_matrix": [
+      0,
+      1
+    ]
+  },
+  "plots": {
+    "roc_curve": "C:\\Users\\Siddharth\\OneDrive\\Desktop\\NNDL Project\\results\\plots\\efficientnet_b0_2waylabel_test_roc_auc.png",
+    "confusion_matrix": "C:\\Users\\Siddharth\\OneDrive\\Desktop\\NNDL Project\\results\\plots\\efficientnet_b0_2waylabel_test_confusion_matrix.png",
+    "learning_curves": "C:\\Users\\Siddharth\\OneDrive\\Desktop\\NNDL Project\\results\\plots\\efficientnet_b0_2waylabel_learning_curves.png"
+  },
+  "result_path": "C:\\Users\\Siddharth\\OneDrive\\Desktop\\NNDL Project\\results\\metrics\\efficientnet_b0_2waylabel.json",
+  "model_path": "C:\\Users\\Siddharth\\OneDrive\\Desktop\\NNDL Project\\models\\final\\efficientnet_b0_2waylabel.pt"
+}

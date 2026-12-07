@@ -1,0 +1,419 @@
+{
+  "task": "late_fusion_distilbert_efficientnet_b0",
+  "label_column": "3_way_label",
+  "device": "cpu",
+  "data_fraction_per_split": 0.2,
+  "random_state": 42,
+  "text_weight": 0.5,
+  "image_weight": 0.5,
+  "weight_selection": "validation macro F1 grid search in 0.05 increments",
+  "available_paired_rows": {
+    "validation": 56138,
+    "test": 56079
+  },
+  "validation_rows_used": 11220,
+  "test_rows_used": 11210,
+  "skipped_unreadable_images": {
+    "validation": 8,
+    "test": 6
+  },
+  "validation": {
+    "distilbert": {
+      "rows": 11220,
+      "accuracy": 0.8128342245989305,
+      "balanced_accuracy": 0.7205896229839847,
+      "macro_f1": 0.7579541571311713,
+      "weighted_f1": 0.811947458554139,
+      "roc_auc_macro_ovr": 0.9199895278723572,
+      "classification_report": {
+        "0": {
+          "precision": 0.7715285880980164,
+          "recall": 0.7661645422943222,
+          "f1-score": 0.7688372093023256,
+          "support": 4315.0
+        },
+        "1": {
+          "precision": 0.8411764705882353,
+          "recall": 0.5416666666666666,
+          "f1-score": 0.6589861751152074,
+          "support": 264.0
+        },
+        "2": {
+          "precision": 0.8382852919438285,
+          "recall": 0.8539376599909653,
+          "f1-score": 0.846039086975981,
+          "support": 6641.0
+        },
+        "accuracy": 0.8128342245989305,
+        "macro avg": {
+          "precision": 0.81699678354336,
+          "recall": 0.7205896229839847,
+          "f1-score": 0.7579541571311713,
+          "support": 11220.0
+        },
+        "weighted avg": {
+          "precision": 0.8126799527341534,
+          "recall": 0.8128342245989305,
+          "f1-score": 0.811947458554139,
+          "support": 11220.0
+        }
+      },
+      "classification_report_text": "              precision    recall  f1-score   support\n\n           0       0.77      0.77      0.77      4315\n           1       0.84      0.54      0.66       264\n           2       0.84      0.85      0.85      6641\n\n    accuracy                           0.81     11220\n   macro avg       0.82      0.72      0.76     11220\nweighted avg       0.81      0.81      0.81     11220\n",
+      "confusion_matrix": [
+        [
+          3306,
+          13,
+          996
+        ],
+        [
+          23,
+          143,
+          98
+        ],
+        [
+          956,
+          14,
+          5671
+        ]
+      ],
+      "labels_in_matrix": [
+        0,
+        1,
+        2
+      ]
+    },
+    "efficientnet": {
+      "rows": 11220,
+      "accuracy": 0.794385026737968,
+      "balanced_accuracy": 0.7408943568329205,
+      "macro_f1": 0.7621773752950158,
+      "weighted_f1": 0.7950913927706678,
+      "roc_auc_macro_ovr": 0.9088284360373741,
+      "classification_report": {
+        "0": {
+          "precision": 0.7278823274929699,
+          "recall": 0.779837775202781,
+          "f1-score": 0.7529648690982322,
+          "support": 4315.0
+        },
+        "1": {
+          "precision": 0.8028846153846154,
+          "recall": 0.6325757575757576,
+          "f1-score": 0.7076271186440678,
+          "support": 264.0
+        },
+        "2": {
+          "precision": 0.8422288308029425,
+          "recall": 0.8102695377202228,
+          "f1-score": 0.8259401381427475,
+          "support": 6641.0
+        },
+        "accuracy": 0.794385026737968,
+        "macro avg": {
+          "precision": 0.7909985912268426,
+          "recall": 0.7408943568329205,
+          "f1-score": 0.7621773752950158,
+          "support": 11220.0
+        },
+        "weighted avg": {
+          "precision": 0.7973275799426064,
+          "recall": 0.794385026737968,
+          "f1-score": 0.7950913927706678,
+          "support": 11220.0
+        }
+      },
+      "classification_report_text": "              precision    recall  f1-score   support\n\n           0       0.73      0.78      0.75      4315\n           1       0.80      0.63      0.71       264\n           2       0.84      0.81      0.83      6641\n\n    accuracy                           0.79     11220\n   macro avg       0.79      0.74      0.76     11220\nweighted avg       0.80      0.79      0.80     11220\n",
+      "confusion_matrix": [
+        [
+          3365,
+          13,
+          937
+        ],
+        [
+          26,
+          167,
+          71
+        ],
+        [
+          1232,
+          28,
+          5381
+        ]
+      ],
+      "labels_in_matrix": [
+        0,
+        1,
+        2
+      ]
+    },
+    "late_fusion": {
+      "rows": 11220,
+      "accuracy": 0.8516042780748663,
+      "balanced_accuracy": 0.7830818601843581,
+      "macro_f1": 0.8209605128397354,
+      "weighted_f1": 0.8513588657648965,
+      "roc_auc_macro_ovr": 0.9493917501260721,
+      "classification_report": {
+        "0": {
+          "precision": 0.8125285779606767,
+          "recall": 0.823638470451912,
+          "f1-score": 0.8180458050408562,
+          "support": 4315.0
+        },
+        "1": {
+          "precision": 0.9447513812154696,
+          "recall": 0.6477272727272727,
+          "f1-score": 0.7685393258426966,
+          "support": 264.0
+        },
+        "2": {
+          "precision": 0.8747186796699175,
+          "recall": 0.8778798373738895,
+          "f1-score": 0.8762964076356531,
+          "support": 6641.0
+        },
+        "accuracy": 0.8516042780748663,
+        "macro avg": {
+          "precision": 0.8773328796153547,
+          "recall": 0.7830818601843581,
+          "f1-score": 0.8209605128397354,
+          "support": 11220.0
+        },
+        "weighted avg": {
+          "precision": 0.852449369895644,
+          "recall": 0.8516042780748663,
+          "f1-score": 0.8513588657648965,
+          "support": 11220.0
+        }
+      },
+      "classification_report_text": "              precision    recall  f1-score   support\n\n           0       0.81      0.82      0.82      4315\n           1       0.94      0.65      0.77       264\n           2       0.87      0.88      0.88      6641\n\n    accuracy                           0.85     11220\n   macro avg       0.88      0.78      0.82     11220\nweighted avg       0.85      0.85      0.85     11220\n",
+      "confusion_matrix": [
+        [
+          3554,
+          4,
+          757
+        ],
+        [
+          15,
+          171,
+          78
+        ],
+        [
+          805,
+          6,
+          5830
+        ]
+      ],
+      "labels_in_matrix": [
+        0,
+        1,
+        2
+      ]
+    }
+  },
+  "test": {
+    "distilbert": {
+      "rows": 11210,
+      "accuracy": 0.8140053523639608,
+      "balanced_accuracy": 0.7362512591866036,
+      "macro_f1": 0.7696570862672955,
+      "weighted_f1": 0.813475489623266,
+      "roc_auc_macro_ovr": 0.919188054059567,
+      "classification_report": {
+        "0": {
+          "precision": 0.7717813857763549,
+          "recall": 0.776576161988035,
+          "f1-score": 0.7741713499254501,
+          "support": 4346.0
+        },
+        "1": {
+          "precision": 0.8442211055276382,
+          "recall": 0.5833333333333334,
+          "f1-score": 0.6899383983572895,
+          "support": 288.0
+        },
+        "2": {
+          "precision": 0.8409159385357036,
+          "recall": 0.8488442822384428,
+          "f1-score": 0.8448615105191464,
+          "support": 6576.0
+        },
+        "accuracy": 0.8140053523639608,
+        "macro avg": {
+          "precision": 0.8189728099465655,
+          "recall": 0.7362512591866036,
+          "f1-score": 0.7696570862672955,
+          "support": 11210.0
+        },
+        "weighted avg": {
+          "precision": 0.8141981081879379,
+          "recall": 0.8140053523639608,
+          "f1-score": 0.813475489623266,
+          "support": 11210.0
+        }
+      },
+      "classification_report_text": "              precision    recall  f1-score   support\n\n           0       0.77      0.78      0.77      4346\n           1       0.84      0.58      0.69       288\n           2       0.84      0.85      0.84      6576\n\n    accuracy                           0.81     11210\n   macro avg       0.82      0.74      0.77     11210\nweighted avg       0.81      0.81      0.81     11210\n",
+      "confusion_matrix": [
+        [
+          3375,
+          8,
+          963
+        ],
+        [
+          27,
+          168,
+          93
+        ],
+        [
+          971,
+          23,
+          5582
+        ]
+      ],
+      "labels_in_matrix": [
+        0,
+        1,
+        2
+      ]
+    },
+    "efficientnet": {
+      "rows": 11210,
+      "accuracy": 0.7895628902765388,
+      "balanced_accuracy": 0.729849301474124,
+      "macro_f1": 0.7585201703926309,
+      "weighted_f1": 0.7901010297349458,
+      "roc_auc_macro_ovr": 0.911351538680413,
+      "classification_report": {
+        "0": {
+          "precision": 0.7250592544710192,
+          "recall": 0.7742751955821445,
+          "f1-score": 0.7488594636697452,
+          "support": 4346.0
+        },
+        "1": {
+          "precision": 0.8413461538461539,
+          "recall": 0.6076388888888888,
+          "f1-score": 0.7056451612903226,
+          "support": 288.0
+        },
+        "2": {
+          "precision": 0.8349316145260179,
+          "recall": 0.8076338199513382,
+          "f1-score": 0.8210558862178249,
+          "support": 6576.0
+        },
+        "accuracy": 0.7895628902765388,
+        "macro avg": {
+          "precision": 0.8004456742810637,
+          "recall": 0.729849301474124,
+          "f1-score": 0.7585201703926309,
+          "support": 11210.0
+        },
+        "weighted avg": {
+          "precision": 0.7925000454381655,
+          "recall": 0.7895628902765388,
+          "f1-score": 0.7901010297349458,
+          "support": 11210.0
+        }
+      },
+      "classification_report_text": "              precision    recall  f1-score   support\n\n           0       0.73      0.77      0.75      4346\n           1       0.84      0.61      0.71       288\n           2       0.83      0.81      0.82      6576\n\n    accuracy                           0.79     11210\n   macro avg       0.80      0.73      0.76     11210\nweighted avg       0.79      0.79      0.79     11210\n",
+      "confusion_matrix": [
+        [
+          3365,
+          11,
+          970
+        ],
+        [
+          33,
+          175,
+          80
+        ],
+        [
+          1243,
+          22,
+          5311
+        ]
+      ],
+      "labels_in_matrix": [
+        0,
+        1,
+        2
+      ]
+    },
+    "late_fusion": {
+      "rows": 11210,
+      "accuracy": 0.8537912578055308,
+      "balanced_accuracy": 0.7890846654243066,
+      "macro_f1": 0.8271841135623369,
+      "weighted_f1": 0.8535726871736381,
+      "roc_auc_macro_ovr": 0.9523035185125073,
+      "classification_report": {
+        "0": {
+          "precision": 0.8159981871742579,
+          "recall": 0.8285780027611597,
+          "f1-score": 0.8222399817330746,
+          "support": 4346.0
+        },
+        "1": {
+          "precision": 0.9595959595959596,
+          "recall": 0.6597222222222222,
+          "f1-score": 0.7818930041152263,
+          "support": 288.0
+        },
+        "2": {
+          "precision": 0.8758902864070314,
+          "recall": 0.8789537712895377,
+          "f1-score": 0.8774193548387097,
+          "support": 6576.0
+        },
+        "accuracy": 0.8537912578055308,
+        "macro avg": {
+          "precision": 0.8838281443924162,
+          "recall": 0.7890846654243066,
+          "f1-score": 0.8271841135623369,
+          "support": 11210.0
+        },
+        "weighted avg": {
+          "precision": 0.8548212561316325,
+          "recall": 0.8537912578055308,
+          "f1-score": 0.8535726871736381,
+          "support": 11210.0
+        }
+      },
+      "classification_report_text": "              precision    recall  f1-score   support\n\n           0       0.82      0.83      0.82      4346\n           1       0.96      0.66      0.78       288\n           2       0.88      0.88      0.88      6576\n\n    accuracy                           0.85     11210\n   macro avg       0.88      0.79      0.83     11210\nweighted avg       0.85      0.85      0.85     11210\n",
+      "confusion_matrix": [
+        [
+          3601,
+          4,
+          741
+        ],
+        [
+          20,
+          190,
+          78
+        ],
+        [
+          792,
+          4,
+          5780
+        ]
+      ],
+      "labels_in_matrix": [
+        0,
+        1,
+        2
+      ]
+    }
+  },
+  "plots": {
+    "roc_curve": "C:\\Users\\Siddharth\\OneDrive\\Desktop\\NNDL Project\\results\\plots\\distilbert_efficientnet_late_fusion_3waylabel_test_roc_auc.png",
+    "confusion_matrix": "C:\\Users\\Siddharth\\OneDrive\\Desktop\\NNDL Project\\results\\plots\\distilbert_efficientnet_late_fusion_3waylabel_test_confusion_matrix.png"
+  },
+  "prediction_files": {
+    "validation": "C:\\Users\\Siddharth\\OneDrive\\Desktop\\NNDL Project\\results\\predictions\\late_fusion\\late_fusion_3waylabel_validation.csv",
+    "test": "C:\\Users\\Siddharth\\OneDrive\\Desktop\\NNDL Project\\results\\predictions\\late_fusion\\late_fusion_3waylabel_test.csv"
+  },
+  "text_checkpoint": "C:\\Users\\Siddharth\\OneDrive\\Desktop\\NNDL Project\\models\\final\\distilbert_text_3waylabel",
+  "image_checkpoint": "C:\\Users\\Siddharth\\OneDrive\\Desktop\\NNDL Project\\models\\final\\efficientnet_b0_3waylabel.pt",
+  "result_path": "C:\\Users\\Siddharth\\OneDrive\\Desktop\\NNDL Project\\results\\metrics\\late_fusion_3waylabel.json"
+}

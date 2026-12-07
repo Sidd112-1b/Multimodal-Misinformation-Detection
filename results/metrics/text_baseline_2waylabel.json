@@ -1,0 +1,127 @@
+{
+  "task": "text_only_tfidf_logistic_regression",
+  "label_column": "2_way_label",
+  "text_column": "clean_title",
+  "random_state": 42,
+  "train_sample_size": 112800,
+  "max_features": 100000,
+  "max_iter": 500,
+  "class_weight": null,
+  "data_fraction_per_split": 0.2,
+  "available_rows": {
+    "train": 564000,
+    "validation": 59342,
+    "test": 59319
+  },
+  "majority_baseline": {
+    "label": 0,
+    "validation_accuracy": 0.60701044826424,
+    "test_accuracy": 0.6037592717464598
+  },
+  "validation": {
+    "rows": 11868,
+    "accuracy": 0.8112571621166161,
+    "balanced_accuracy": 0.7986059655251561,
+    "macro_f1": 0.8007120485388359,
+    "weighted_f1": 0.8105232531130343,
+    "roc_auc_macro_ovr": 0.8873345151778648,
+    "classification_report": {
+      "0": {
+        "precision": 0.8356775764133081,
+        "recall": 0.857717934480844,
+        "f1-score": 0.8465543225099329,
+        "support": 7204.0
+      },
+      "1": {
+        "precision": 0.7708985248100134,
+        "recall": 0.7394939965694682,
+        "f1-score": 0.7548697745677391,
+        "support": 4664.0
+      },
+      "accuracy": 0.8112571621166161,
+      "macro avg": {
+        "precision": 0.8032880506116608,
+        "recall": 0.7986059655251561,
+        "f1-score": 0.8007120485388359,
+        "support": 11868.0
+      },
+      "weighted avg": {
+        "precision": 0.8102200859618616,
+        "recall": 0.8112571621166161,
+        "f1-score": 0.8105232531130343,
+        "support": 11868.0
+      }
+    },
+    "classification_report_text": "              precision    recall  f1-score   support\n\n           0       0.84      0.86      0.85      7204\n           1       0.77      0.74      0.75      4664\n\n    accuracy                           0.81     11868\n   macro avg       0.80      0.80      0.80     11868\nweighted avg       0.81      0.81      0.81     11868\n",
+    "confusion_matrix": [
+      [
+        6179,
+        1025
+      ],
+      [
+        1215,
+        3449
+      ]
+    ],
+    "labels_in_matrix": [
+      0,
+      1
+    ]
+  },
+  "test": {
+    "rows": 11864,
+    "accuracy": 0.8207181389076197,
+    "balanced_accuracy": 0.8080987429106588,
+    "macro_f1": 0.8108411773998683,
+    "weighted_f1": 0.8198109594847388,
+    "roc_auc_macro_ovr": 0.8936846126257499,
+    "classification_report": {
+      "0": {
+        "precision": 0.8397193739881273,
+        "recall": 0.8689096747172972,
+        "f1-score": 0.854065180102916,
+        "support": 7163.0
+      },
+      "1": {
+        "precision": 0.7890835579514824,
+        "recall": 0.7472878111040204,
+        "f1-score": 0.7676171746968207,
+        "support": 4701.0
+      },
+      "accuracy": 0.8207181389076197,
+      "macro avg": {
+        "precision": 0.8144014659698049,
+        "recall": 0.8080987429106588,
+        "f1-score": 0.8108411773998683,
+        "support": 11864.0
+      },
+      "weighted avg": {
+        "precision": 0.819655401366055,
+        "recall": 0.8207181389076197,
+        "f1-score": 0.8198109594847388,
+        "support": 11864.0
+      }
+    },
+    "classification_report_text": "              precision    recall  f1-score   support\n\n           0       0.84      0.87      0.85      7163\n           1       0.79      0.75      0.77      4701\n\n    accuracy                           0.82     11864\n   macro avg       0.81      0.81      0.81     11864\nweighted avg       0.82      0.82      0.82     11864\n",
+    "confusion_matrix": [
+      [
+        6224,
+        939
+      ],
+      [
+        1188,
+        3513
+      ]
+    ],
+    "labels_in_matrix": [
+      0,
+      1
+    ]
+  },
+  "plots": {
+    "roc_curve": "C:\\Users\\Siddharth\\OneDrive\\Desktop\\NNDL Project\\results\\plots\\tfidf_logistic_regression_2waylabel_test_roc_auc.png",
+    "confusion_matrix": "C:\\Users\\Siddharth\\OneDrive\\Desktop\\NNDL Project\\results\\plots\\tfidf_logistic_regression_2waylabel_test_confusion_matrix.png"
+  },
+  "result_path": "C:\\Users\\Siddharth\\OneDrive\\Desktop\\NNDL Project\\results\\metrics\\text_baseline_2waylabel.json",
+  "model_path": "C:\\Users\\Siddharth\\OneDrive\\Desktop\\NNDL Project\\models\\final\\text_baseline_2waylabel.pkl"
+}

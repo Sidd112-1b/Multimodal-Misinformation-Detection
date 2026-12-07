@@ -1,0 +1,194 @@
+{
+  "task": "text_only_distilbert",
+  "architecture": "distilbert-base-uncased",
+  "backbone_frozen": true,
+  "trainable_parameter_count": 592899,
+  "total_parameter_count": 66955779,
+  "label_column": "3_way_label",
+  "text_column": "clean_title",
+  "device": "cpu",
+  "random_state": 42,
+  "batch_size": 16,
+  "max_length": 128,
+  "epochs_requested": 5,
+  "epochs_completed": 5,
+  "best_epoch": 5,
+  "early_stopping_patience": 2,
+  "learning_rate": 2e-05,
+  "weight_decay": 0.01,
+  "warmup_ratio": 0.1,
+  "num_workers": 0,
+  "class_weight": "none",
+  "data_fraction_per_split": 0.2,
+  "available_rows": {
+    "train": 564000,
+    "validation": 59342,
+    "test": 59319
+  },
+  "train_sample_size": 112800,
+  "history": {
+    "train_loss": [
+      0.6055962828287842,
+      0.4600900167025996,
+      0.44154613678654037,
+      0.43337611555736116,
+      0.42925617633242136
+    ],
+    "validation_loss": [
+      0.4781113139579382,
+      0.4498405459455902,
+      0.4387091049390246,
+      0.434702716534251,
+      0.432638539221699
+    ],
+    "validation_macro_f1": [
+      0.7069578042747192,
+      0.7561794059324334,
+      0.7621573196872843,
+      0.7646686166965099,
+      0.7653531451732415
+    ],
+    "validation_accuracy": [
+      0.7865689248399056,
+      0.8004718570947085,
+      0.8049376474553421,
+      0.8069598921469497,
+      0.8079710144927537
+    ]
+  },
+  "validation": {
+    "rows": 11868,
+    "accuracy": 0.8079710144927537,
+    "balanced_accuracy": 0.7362972339087985,
+    "macro_f1": 0.7653531451732415,
+    "weighted_f1": 0.8072800405160665,
+    "roc_auc_macro_ovr": 0.9178072826266647,
+    "classification_report": {
+      "0": {
+        "precision": 0.7721325774095072,
+        "recall": 0.7592195540308748,
+        "f1-score": 0.7656216216216216,
+        "support": 4664.0
+      },
+      "1": {
+        "precision": 0.8118811881188119,
+        "recall": 0.6007326007326007,
+        "f1-score": 0.6905263157894737,
+        "support": 273.0
+      },
+      "2": {
+        "precision": 0.8310734463276837,
+        "recall": 0.8489395469629202,
+        "f1-score": 0.839911498108629,
+        "support": 6931.0
+      },
+      "accuracy": 0.8079710144927537,
+      "macro avg": {
+        "precision": 0.8050290706186676,
+        "recall": 0.7362972339087985,
+        "f1-score": 0.7653531451732415,
+        "support": 11868.0
+      },
+      "weighted avg": {
+        "precision": 0.8074688205166458,
+        "recall": 0.8079710144927537,
+        "f1-score": 0.8072800405160665,
+        "support": 11868.0
+      }
+    },
+    "classification_report_text": "              precision    recall  f1-score   support\n\n           0       0.77      0.76      0.77      4664\n           1       0.81      0.60      0.69       273\n           2       0.83      0.85      0.84      6931\n\n    accuracy                           0.81     11868\n   macro avg       0.81      0.74      0.77     11868\nweighted avg       0.81      0.81      0.81     11868\n",
+    "confusion_matrix": [
+      [
+        3541,
+        15,
+        1108
+      ],
+      [
+        21,
+        164,
+        88
+      ],
+      [
+        1024,
+        23,
+        5884
+      ]
+    ],
+    "labels_in_matrix": [
+      0,
+      1,
+      2
+    ]
+  },
+  "test": {
+    "rows": 11864,
+    "accuracy": 0.8146493594066082,
+    "balanced_accuracy": 0.7390012354979784,
+    "macro_f1": 0.7724936039349659,
+    "weighted_f1": 0.813964671261631,
+    "roc_auc_macro_ovr": 0.9246983640904166,
+    "classification_report": {
+      "0": {
+        "precision": 0.7820485290959845,
+        "recall": 0.774564015312633,
+        "f1-score": 0.7782882786622503,
+        "support": 4702.0
+      },
+      "1": {
+        "precision": 0.8461538461538461,
+        "recall": 0.5906040268456376,
+        "f1-score": 0.6956521739130435,
+        "support": 298.0
+      },
+      "2": {
+        "precision": 0.8354050578654093,
+        "recall": 0.8518356643356644,
+        "f1-score": 0.843540359229604,
+        "support": 6864.0
+      },
+      "accuracy": 0.8146493594066082,
+      "macro avg": {
+        "precision": 0.82120247770508,
+        "recall": 0.7390012354979784,
+        "f1-score": 0.7724936039349659,
+        "support": 11864.0
+      },
+      "weighted avg": {
+        "precision": 0.8145285188091145,
+        "recall": 0.8146493594066082,
+        "f1-score": 0.813964671261631,
+        "support": 11864.0
+      }
+    },
+    "classification_report_text": "              precision    recall  f1-score   support\n\n           0       0.78      0.77      0.78      4702\n           1       0.85      0.59      0.70       298\n           2       0.84      0.85      0.84      6864\n\n    accuracy                           0.81     11864\n   macro avg       0.82      0.74      0.77     11864\nweighted avg       0.81      0.81      0.81     11864\n",
+    "confusion_matrix": [
+      [
+        3642,
+        6,
+        1054
+      ],
+      [
+        24,
+        176,
+        98
+      ],
+      [
+        991,
+        26,
+        5847
+      ]
+    ],
+    "labels_in_matrix": [
+      0,
+      1,
+      2
+    ]
+  },
+  "plots": {
+    "roc_curve": "C:\\Users\\Siddharth\\OneDrive\\Desktop\\NNDL Project\\results\\plots\\distilbert_text_3waylabel_test_roc_auc.png",
+    "confusion_matrix": "C:\\Users\\Siddharth\\OneDrive\\Desktop\\NNDL Project\\results\\plots\\distilbert_text_3waylabel_test_confusion_matrix.png",
+    "learning_curves": "C:\\Users\\Siddharth\\OneDrive\\Desktop\\NNDL Project\\results\\plots\\distilbert_text_3waylabel_learning_curves.png"
+  },
+  "model_path": "C:\\Users\\Siddharth\\OneDrive\\Desktop\\NNDL Project\\models\\final\\distilbert_text_3waylabel",
+  "result_path": "C:\\Users\\Siddharth\\OneDrive\\Desktop\\NNDL Project\\results\\metrics\\distilbert_text_3waylabel.json"
+}

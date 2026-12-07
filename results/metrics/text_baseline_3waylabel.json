@@ -1,0 +1,155 @@
+{
+  "task": "text_only_tfidf_logistic_regression",
+  "label_column": "3_way_label",
+  "text_column": "clean_title",
+  "random_state": 42,
+  "train_sample_size": 112800,
+  "max_features": 100000,
+  "max_iter": 500,
+  "class_weight": null,
+  "data_fraction_per_split": 0.2,
+  "available_rows": {
+    "train": 564000,
+    "validation": 59342,
+    "test": 59319
+  },
+  "majority_baseline": {
+    "label": 2,
+    "validation_accuracy": 0.5840074148972025,
+    "test_accuracy": 0.5785569790964261
+  },
+  "validation": {
+    "rows": 11868,
+    "accuracy": 0.8075497135153353,
+    "balanced_accuracy": 0.7041077336894189,
+    "macro_f1": 0.7490557625078131,
+    "weighted_f1": 0.806226814838998,
+    "roc_auc_macro_ovr": 0.9179157427119028,
+    "classification_report": {
+      "0": {
+        "precision": 0.7737338303003727,
+        "recall": 0.7566466552315609,
+        "f1-score": 0.7650948509485095,
+        "support": 4664.0
+      },
+      "1": {
+        "precision": 0.8896103896103896,
+        "recall": 0.5018315018315018,
+        "f1-score": 0.6416861826697893,
+        "support": 273.0
+      },
+      "2": {
+        "precision": 0.8273451698588005,
+        "recall": 0.853845044005194,
+        "f1-score": 0.8403862539051405,
+        "support": 6931.0
+      },
+      "accuracy": 0.8075497135153353,
+      "macro avg": {
+        "precision": 0.8302297965898543,
+        "recall": 0.7041077336894189,
+        "f1-score": 0.7490557625078131,
+        "support": 11868.0
+      },
+      "weighted avg": {
+        "precision": 0.8077087624853321,
+        "recall": 0.8075497135153353,
+        "f1-score": 0.806226814838998,
+        "support": 11868.0
+      }
+    },
+    "classification_report_text": "              precision    recall  f1-score   support\n\n           0       0.77      0.76      0.77      4664\n           1       0.89      0.50      0.64       273\n           2       0.83      0.85      0.84      6931\n\n    accuracy                           0.81     11868\n   macro avg       0.83      0.70      0.75     11868\nweighted avg       0.81      0.81      0.81     11868\n",
+    "confusion_matrix": [
+      [
+        3529,
+        2,
+        1133
+      ],
+      [
+        34,
+        137,
+        102
+      ],
+      [
+        998,
+        15,
+        5918
+      ]
+    ],
+    "labels_in_matrix": [
+      0,
+      1,
+      2
+    ]
+  },
+  "test": {
+    "rows": 11864,
+    "accuracy": 0.8126264329062711,
+    "balanced_accuracy": 0.7004301939300327,
+    "macro_f1": 0.7453038301722449,
+    "weighted_f1": 0.8112341818917209,
+    "roc_auc_macro_ovr": 0.9243701853113873,
+    "classification_report": {
+      "0": {
+        "precision": 0.7791319221723327,
+        "recall": 0.7749893662271374,
+        "f1-score": 0.7770551231474571,
+        "support": 4702.0
+      },
+      "1": {
+        "precision": 0.88125,
+        "recall": 0.47315436241610737,
+        "f1-score": 0.6157205240174672,
+        "support": 298.0
+      },
+      "2": {
+        "precision": 0.8333570513732745,
+        "recall": 0.8531468531468531,
+        "f1-score": 0.8431358433518106,
+        "support": 6864.0
+      },
+      "accuracy": 0.8126264329062711,
+      "macro avg": {
+        "precision": 0.8312463245152024,
+        "recall": 0.7004301939300327,
+        "f1-score": 0.7453038301722449,
+        "support": 11864.0
+      },
+      "weighted avg": {
+        "precision": 0.8130692514059731,
+        "recall": 0.8126264329062711,
+        "f1-score": 0.8112341818917209,
+        "support": 11864.0
+      }
+    },
+    "classification_report_text": "              precision    recall  f1-score   support\n\n           0       0.78      0.77      0.78      4702\n           1       0.88      0.47      0.62       298\n           2       0.83      0.85      0.84      6864\n\n    accuracy                           0.81     11864\n   macro avg       0.83      0.70      0.75     11864\nweighted avg       0.81      0.81      0.81     11864\n",
+    "confusion_matrix": [
+      [
+        3644,
+        5,
+        1053
+      ],
+      [
+        39,
+        141,
+        118
+      ],
+      [
+        994,
+        14,
+        5856
+      ]
+    ],
+    "labels_in_matrix": [
+      0,
+      1,
+      2
+    ]
+  },
+  "plots": {
+    "roc_curve": "C:\\Users\\Siddharth\\OneDrive\\Desktop\\NNDL Project\\results\\plots\\tfidf_logistic_regression_3waylabel_test_roc_auc.png",
+    "confusion_matrix": "C:\\Users\\Siddharth\\OneDrive\\Desktop\\NNDL Project\\results\\plots\\tfidf_logistic_regression_3waylabel_test_confusion_matrix.png"
+  },
+  "result_path": "C:\\Users\\Siddharth\\OneDrive\\Desktop\\NNDL Project\\results\\metrics\\text_baseline_3waylabel.json",
+  "model_path": "C:\\Users\\Siddharth\\OneDrive\\Desktop\\NNDL Project\\models\\final\\text_baseline_3waylabel.pkl"
+}
